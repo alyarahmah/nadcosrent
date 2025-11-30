@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Costume;
 use Illuminate\Http\Request;
 
@@ -10,14 +11,33 @@ class CostumeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Mengambil semua data kostum dengan relasi kategori
-        // Menggunakan paginate untuk membatasi data per halaman
-        $costumes = Costume::with('category')->latest()->paginate(12);
+        // Mengambil semua kategori untuk dropdown filter
+        $categories = Category::orderBy('name')->get();
+
+        // Memulai query kostum
+        $query = Costume::query()->with('category');
+
+        // Filter berdasarkan pencarian (nama atau deskripsi)
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter berdasarkan kategori
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->input('category'));
+        }
+
+        // Mengambil hasil dengan paginasi dan mengurutkan dari yang terbaru
+        $costumes = $query->latest()->paginate(12)->withQueryString();
 
         // Mengirim data ke view
-        return view('costumes.index', compact('costumes'));
+        return view('costumes.index', compact('costumes', 'categories'));
     }
 
     /**
