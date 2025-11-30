@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class AdminMiddleware
@@ -15,6 +16,12 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        return $next($request);
+        // Pastikan pengguna sudah login dan merupakan admin
+        if (Auth::check() && Auth::user()->is_admin) {
+            return $next($request);
+        }
+
+        // Jika bukan admin, arahkan ke halaman lain (misal: dashboard biasa atau halaman utama)
+        return redirect('/dashboard')->with('error', 'You do not have admin access.');
     }
 }

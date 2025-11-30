@@ -24,4 +24,9 @@ class Category extends Model
     {
         return $this->hasMany(Costume::class);
     }
+
+    public function costumes() 
+    {
+        return $this->hasMany(Costume::class);
+    }
 }

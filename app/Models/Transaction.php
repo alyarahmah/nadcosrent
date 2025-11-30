@@ -48,4 +48,9 @@ class Transaction extends Model
     {
         return $this->belongsTo(Costume::class);
     }
+
+    public funtion user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
